@@ -85,4 +85,25 @@ Architecture: `lib/invite/types.ts` (one `InviteData` for every theme) · `lib/i
 
 Sample story photos in `public/invite/story/` are AI-generated "moments" without faces (chai, kites, tickets…), so they never pretend to be a real couple. Layers are real, separate assets in `public/invite/` (WebP): people-only portraits of the fictional sample couple, and individual lotus / rose / peony / jasmine cut-outs, so flowers animate independently. Pyaar's folk flowers are vector.
 
-Honest limits (no backend yet): the share link carries all text but not photos — a couple's own portrait shows only on the device that published it; RSVPs are labelled demo replies kept in the guest's browser. Music is the couple's track URL, or a softly generated tanpura drone, and only ever starts on a tap.
+Legacy `/invite/{slug}?d=…` links remain readable. New invitations use the server-backed `/w/{slug}` flow below. Template previews keep clearly labelled browser-only demo replies. Collection 02 plays music only when an owner supplies a track and the guest taps the control.
+
+
+## Collection 02
+
+The catalogue and website builder now include `celestial-garden`, `save-the-date`, and `embroidered-couture`. Their live demos are `/templates/interactive/{template-id}`. Existing poster designs and the original three websites remain available. `CollectionInvite.tsx` shares data and form behaviour while each visual mode has its own opening, photo composition, ceremony treatment and confirmation. Original transparent artwork is reused through non-destructive SVG viewBox crops; optimized WebP derivatives live in `public/invite/`. Flattened butterflies float intact; no artificial wing or horse-leg deformation is applied.
+
+The gallery editor supports 10 photographs, captions, ordering, horizontal/vertical focus and crop zoom. Originals are retained separately from the WebP display versions. A native modal viewer provides keyboard navigation, touch swipe, focus containment, Escape/close and browser pinch zoom. With no photographs the gallery disappears. GSAP master timelines and scroll-linked drawing respect reduced motion; ambient animations pause offscreen, and lower-memory mobile devices skip ambient loops.
+
+### Publishing and persistence
+
+`/website` offers server drafts, publish/update, unpublish, password unlock, guest replies, WhatsApp sharing and downloadable SVG QR codes. Publishing checks URL availability. The chosen slug remains fixed during edits. Guest pages at `/w/{slug}` require no sign-in; only published records are served. Owner access uses a per-invitation password (scrypt with a random salt) and random HttpOnly/SameSite session cookies. Replies are validated and written before a success response. Public APIs never return password hashes, sessions or guest lists. Original images and display copies are stored under the wedding slug and accessed through a publication-aware image route.
+
+Storage is an atomic filesystem repository, **for one persistent Node server process**. Set `INVITE_DATA_DIR` to a private persistent volume outside `public/` (default `.invite-data/`, ignored by Git). Back up that volume. This is not suitable for ephemeral/serverless storage or multiple Node workers: use a shared transactional database/object store before deploying in either configuration. Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin for social metadata. Owner passwords have no email recovery flow. No external deployment is created by this implementation.
+
+### Verification
+
+- `npm run typecheck`
+- `npm run build -- --webpack` (production build; this host's Turbopack worker port is blocked)
+- Start `npm run dev:local`, then `node scripts/test-invites.mjs`. The test creates fictional data, checks all demo routes, slug conflicts, owner authorization/login, uploaded media, guest-count validation, durable replies, edits and unpublish/republish, and leaves its test invitation unpublished. Set `TEST_ORIGIN` to test another local port.
+
+Browser QA covers 320px layouts, desktop compositions, photo modal controls and the scrapbook's successful demo reply. Real mobile hardware and sustained frame-rate profiling have not been measured. Three.js is intentionally omitted: source artwork is flattened, and DOM/CSS perspective preserves its material texture without a full-screen renderer.

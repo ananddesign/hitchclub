@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { GalleryEditor, uploadMemory } from "@/components/invite/GalleryEditor";
+import { PublishPanel } from "@/components/invite/PublishPanel";
+import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { OutputSwitch } from "@/components/ui/OutputSwitch";
 import { Wordmark } from "@/components/ui/SiteHeader";
 import { loadCult } from "@/lib/cult";
-import { coupleSlug, encodeInvite, getInvite, normalizeInvite, putInvite, SAMPLE_PORTRAIT, sampleInvite, STORY_TITLE, whatsappUrl } from "@/lib/invite/data";
+import { websiteToPoster } from "@/lib/handoff";
+import { coupleSlug, getInvite, normalizeInvite, putInvite, SAMPLE_PORTRAIT, sampleInvite, STORY_TITLE } from "@/lib/invite/data";
 import { INVITE_THEMES } from "@/lib/invite/themes";
 import type { InviteData, InviteEvent, InviteThemeId, StoryMoment } from "@/lib/invite/types";
 import { cutOutPeople, trimTransparent } from "@/lib/photo-cutout";
@@ -21,12 +26,13 @@ const WESTERN: Omit<InviteEvent, "id">[] = [
 export default function WebsiteBuilder() {
   const [inv, setInv] = useState<InviteData | null>(null);
   const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
-  const [link, setLink] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [cutting, setCutting] = useState(false);
   const frameBox = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.6);
   const fileRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const [switching, setSwitching] = useState(false);
   const channel = useRef<BroadcastChannel | null>(null);
 
   // seed: saved draft → else the poster you already made → else the sample wedding
@@ -61,7 +67,6 @@ export default function WebsiteBuilder() {
   // save the draft and tell the preview frame to refresh
   useEffect(() => {
     if (!inv) return;
-    setLink(null);
     const t = setTimeout(async () => {
       await putInvite("draft", inv);
       channel.current?.postMessage("changed");
@@ -90,15 +95,6 @@ export default function WebsiteBuilder() {
   const setMoment = (id: string, patch: Partial<StoryMoment>) => setStory({ moments: inv.story.moments.map((m) => (m.id === id ? { ...m, ...patch } : m)) });
   const readPhoto = async (f: File) => (await fileToReference(f, "mood")).dataUrl;
 
-  async function publish() {
-    if (!inv) return;
-    const slug = inv.slug || coupleSlug(inv.a, inv.b);
-    const pub = { ...inv, slug };
-    await putInvite(`pub:${slug}`, pub);
-    const url = `${window.location.origin}/invite/${slug}?d=${encodeInvite(pub)}`;
-    setLink(url);
-    setNote(null);
-  }
 
   return (
     <main className="min-h-screen">
@@ -116,11 +112,23 @@ export default function WebsiteBuilder() {
             <h1 className="font-serif text-5xl leading-none">
               Make it <em className="text-sindoor">move.</em>
             </h1>
-            <p className="mt-3 text-ink-2">Your poster, turned into a three-chapter invitation your guests open on WhatsApp.</p>
+            <p className="mt-3 text-ink-2">Your poster, turned into an invitation your guests open on WhatsApp: the poster in motion, your story, the ceremonies and an RSVP.</p>
           </div>
 
+          <OutputSwitch
+            value="website"
+            busy={switching}
+            onChange={async () => {
+              setSwitching(true);
+              // carry names, date, venue, tagline and photo back to the poster
+              await putInvite("draft", inv);
+              await websiteToPoster(inv);
+              router.push(`/create?template=${theme.poster}`);
+            }}
+          />
+
           <div>
-            <p className="label">1 · Template</p>
+            <p className="label">1 · Design</p>
             <div className="grid grid-cols-3 gap-2">
               {INVITE_THEMES.map((t) => (
                 <button
@@ -158,7 +166,7 @@ export default function WebsiteBuilder() {
               <button className="btn-ghost btn-sm" disabled={cutting} onClick={() => fileRef.current?.click()}>
                 {cutting ? "Cutting you out…" : inv.samplePortrait ? "Upload your photo" : "Replace photo"}
               </button>
-              {inv.samplePortrait && <span className="text-[12px] text-mute">Showing the fictional sample couple</span>}
+              {inv.samplePortrait && inv.portrait && <span className="text-[12px] text-mute">Showing the fictional sample couple</span>}
               <input
                 ref={fileRef}
                 type="file"
@@ -171,7 +179,7 @@ export default function WebsiteBuilder() {
                   setCutting(true);
                   try {
                     const ref = await fileToReference(f, "portrait");
-                    const cut = await trimTransparent(await cutOutPeople(ref.dataUrl, { accessories: true }));
+                    const cut = inv.theme === "save-the-date" ? (await uploadMemory(f)).src : await trimTransparent(await cutOutPeople(ref.dataUrl, { accessories: true }));
                     set({ portrait: cut, samplePortrait: false });
                   } catch (err) {
                     setNote(err instanceof Error ? err.message : "Couldn't read that photo");
@@ -181,7 +189,7 @@ export default function WebsiteBuilder() {
                 }}
               />
             </div>
-            <p className="text-[12px] text-mute">Your photo is cut out on this device and used exactly as photographed. Best: both of you, waist-up.</p>
+            <p className="text-[12px] text-mute">{inv.theme === "save-the-date" ? "Your whole photograph is preserved for the scrapbook." : "Your photo is cut out on this device. Best: both of you, waist-up."}</p>
           </div>
 
           <div className="space-y-3">
@@ -269,45 +277,13 @@ export default function WebsiteBuilder() {
               + Add a moment
             </button>
 
-            <p className="label !mt-5">Photo gallery</p>
-            <div className="grid grid-cols-4 gap-2">
-              {inv.story.gallery.map((g, i) => (
-                <figure key={g.slice(-24) + i} className="group relative aspect-square overflow-hidden rounded bg-paper-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={g} alt="" className="h-full w-full object-cover" />
-                  <button
-                    className="absolute right-1 top-1 rounded-full bg-black/70 px-1.5 text-[11px] text-white"
-                    aria-label="Remove photo"
-                    onClick={() => setStory({ gallery: inv.story.gallery.filter((_, j) => j !== i) })}
-                  >
-                    ✕
-                  </button>
-                </figure>
-              ))}
-              {inv.story.gallery.length < 12 && (
-                <label className="grid aspect-square cursor-pointer place-items-center rounded border border-dashed border-ink/30 text-center text-[11px] text-ink-2 hover:border-ink">
-                  + Photos
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    hidden
-                    onChange={async (e) => {
-                      const files = [...(e.target.files ?? [])].slice(0, 12 - inv.story.gallery.length);
-                      e.target.value = "";
-                      const urls: string[] = [];
-                      for (const f of files) urls.push(await readPhoto(f).catch(() => ""));
-                      setStory({ gallery: [...inv.story.gallery, ...urls.filter(Boolean)] });
-                    }}
-                  />
-                </label>
-              )}
-            </div>
-            <p className="text-[12px] text-mute">Up to 12 photos. The sample photos are AI-generated moments without faces — replace them with yours.</p>
+            <GalleryEditor inv={inv} onChange={photos => set({ galleryPhotos: photos, story: { ...inv.story, gallery: photos.map(p => p.src) } })} />
           </div>
 
           <div className="space-y-2">
             <p className="label">5 · RSVP</p>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={inv.rsvp.enabled} onChange={e => set({ rsvp: { ...inv.rsvp, enabled: e.target.checked } })} />Accept guest replies</label>
+            <input className="field" aria-label="Couple monogram" placeholder="Couple monogram (optional)" maxLength={8} value={inv.monogram || ""} onChange={e => set({monogram:e.target.value})} />
             <div className="grid grid-cols-2 gap-2">
               <label className="text-[13px] text-ink-2">
                 Reply by
@@ -322,45 +298,11 @@ export default function WebsiteBuilder() {
               <input type="checkbox" className="accent-sindoor" checked={inv.rsvp.askEvents} onChange={(e) => set({ rsvp: { ...inv.rsvp, askEvents: e.target.checked } })} />
               Let guests pick which ceremonies they'll attend
             </label>
-            <input className="field" aria-label="Music URL (optional)" placeholder="Background music URL (optional — otherwise a soft tanpura plays on tap)" value={inv.music ?? ""} onChange={(e) => set({ music: e.target.value || null })} />
+            <input className="field" aria-label="Music URL (optional)" placeholder="Background music URL (optional — leave blank for no music)" value={inv.music ?? ""} onChange={(e) => set({ music: e.target.value || null })} />
           </div>
 
-          <div className="space-y-3 rounded-lg border border-ink/15 bg-card p-4">
-            <p className="label !mb-0">6 · Share</p>
-            <div className="flex items-center gap-2">
-              <span className="shrink-0 text-[13px] text-mute">/invite/</span>
-              <input className="field" aria-label="Link name" value={inv.slug} onChange={(e) => set({ slug: coupleSlug(e.target.value, "").replace(/-and$/, "") || inv.slug })} />
-            </div>
-            <button className="btn-primary w-full" onClick={publish}>
-              Create invitation link
-            </button>
-            {link && (
-              <div className="space-y-2">
-                <input className="field text-[12px]" readOnly value={link} onFocus={(e) => e.target.select()} aria-label="Invitation link" />
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    className="btn-ghost btn-sm"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(link).catch(() => undefined);
-                      setNote("Link copied");
-                    }}
-                  >
-                    Copy link
-                  </button>
-                  <a className="btn-ghost btn-sm" href={whatsappUrl(inv, link)} target="_blank" rel="noreferrer">
-                    Share on WhatsApp
-                  </a>
-                  <a className="btn-ghost btn-sm" href={link} target="_blank" rel="noreferrer">
-                    Open ↗
-                  </a>
-                </div>
-              </div>
-            )}
-            {note && <p className="text-[12px] text-ok">{note}</p>}
-            <p className="text-[12px] leading-snug text-mute">
-              No server is connected yet, so the link carries all your text but not your uploaded photos — guests see the invitation without your portrait and story photos (they appear only on this device), and RSVPs are demo replies kept in each guest's browser.
-            </p>
-          </div>
+          <PublishPanel inv={inv} onLoad={setInv} />
+
         </section>
 
         {/* preview */}

@@ -6,3 +6,6 @@ next-env.d.ts
 .next-preview
 .claude/
 .DS_Store
+
+# Private server invitation records and originals
+.invite-data/

@@ -6,6 +6,9 @@ export const SAMPLE_PORTRAIT: Record<InviteThemeId, string> = {
   "golden-era": "/invite/golden-couple.webp",
   pyaar: "/invite/pyaar.webp",
   stri: "/invite/stri-couple.webp",
+  "celestial-garden": "",
+  "save-the-date": "/invite/scrapbook-couple.webp",
+  "embroidered-couture": "",
 };
 
 /** The sample wedding used by every live demo — the same fictional couple as the posters. */
@@ -16,7 +19,7 @@ export function sampleInvite(theme: InviteThemeId): InviteData {
     a: "Meera",
     b: "Kabir",
     date: "2027-02-14",
-    tagline: theme === "golden-era" ? "The Wedding Of A Golden Era" : theme === "pyaar" ? "Love, now showing" : "A celebration of eternal love",
+    tagline: theme === "celestial-garden" ? "Written in the stars, rooted in love" : theme === "save-the-date" ? "Our favourite chapter starts with you" : theme === "embroidered-couture" ? "A love woven in time" : theme === "golden-era" ? "The Wedding Of A Golden Era" : theme === "pyaar" ? "Love, now showing" : "A celebration of eternal love",
     message:
       "After years of stolen glances, long phone calls and one very persistent aunty, we're making it official. Come and celebrate with the people who make our story complete.",
     venue: "Haveli Rang Mahal",
@@ -32,7 +35,7 @@ export function sampleInvite(theme: InviteThemeId): InviteData {
       { id: "reception", name: "Reception", date: "2027-02-15", time: "8:00 PM", venue: "Sheesh Mahal Hall", dress: "Black tie or Indo-western", note: "One last night of dancing before everyone flies home." },
     ],
     story: {
-      title: theme === "golden-era" ? "The Story of Us" : theme === "pyaar" ? "The Story So Far" : "Our Story",
+      title: STORY_TITLE[theme],
       moments: [
         { id: "met", when: "2019", title: "Cutting chai, Churchgate", text: "Kabir missed his train. Meera shared her umbrella — and, somehow, her chai.", photo: "/invite/story/chai.webp" },
         { id: "far", when: "2021", title: "Two cities, one playlist", text: "Pune to Bengaluru: seven hours apart by bus, never apart on the phone.", photo: "/invite/story/train.webp" },
@@ -53,7 +56,7 @@ export function normalizeInvite(inv: InviteData): InviteData {
 }
 
 /** Default story title per theme (used when switching themes keeps the sample title). */
-export const STORY_TITLE: Record<InviteThemeId, string> = { "golden-era": "The Story of Us", pyaar: "The Story So Far", stri: "Our Story" };
+export const STORY_TITLE: Record<InviteThemeId, string> = { "golden-era": "The Story of Us", pyaar: "The Story So Far", stri: "Our Story", "celestial-garden": "Under the Same Sky", "save-the-date": "Our Favourite Chapter", "embroidered-couture": "The Threads of Celebration" };
 
 export const coupleSlug = (a: string, b: string) =>
   `${a}-and-${b}`

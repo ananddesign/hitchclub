@@ -499,7 +499,7 @@ export function Stri({ inv }: { inv: InviteData }) {
               </div>
             )}
             <p className="mt-7 text-center text-[11px] leading-snug opacity-75" style={caps}>
-              {DEMO_RSVP_NOTE}
+              {inv.published ? "Your reply is sent securely to the couple." : DEMO_RSVP_NOTE}
             </p>
           </div>
         </div>

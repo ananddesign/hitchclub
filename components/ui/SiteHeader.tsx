@@ -15,13 +15,10 @@ export function SiteHeader() {
       <Wordmark />
       <nav className="flex items-center gap-1 text-sm sm:gap-4">
         <Link href="/#gallery" className="hidden px-2 py-1 text-ink-2 hover:text-ink sm:inline">
-          Posters
+          Designs
         </Link>
         <Link href="/#classic" className="hidden px-2 py-1 text-ink-2 hover:text-ink sm:inline">
           Classic invites
-        </Link>
-        <Link href="/#websites" className="hidden px-2 py-1 text-ink-2 hover:text-ink sm:inline">
-          Websites
         </Link>
         <Link href="/create" className="btn-primary btn-sm">
           Create
