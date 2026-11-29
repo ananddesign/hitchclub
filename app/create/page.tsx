@@ -1,11 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CultPoster } from "@/components/cult/CultPoster";
 import { SAMPLE } from "@/components/cult/SamplePoster";
+import { OutputSwitch } from "@/components/ui/OutputSwitch";
 import { Wordmark } from "@/components/ui/SiteHeader";
 import { CULT_TEMPLATES, cultTemplate, emptyCultData, loadCult, saveCult, type CultData } from "@/lib/cult";
 import { downloadBlob, slug, svgToBlob } from "@/lib/export";
+import { hasWebsite, posterToWebsite, POSTER_WEBSITE } from "@/lib/handoff";
 import { cutOutPeople } from "@/lib/photo-cutout";
 import { fileToReference } from "@/lib/references";
 import { cx } from "@/lib/util";
@@ -20,6 +23,8 @@ export default function CultCreator() {
   const [exporting, setExporting] = useState(false);
   const [cutting, setCutting] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  const router = useRouter();
+  const [switching, setSwitching] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -139,6 +144,22 @@ export default function CultCreator() {
             <span className="font-serif text-[1.05em] font-normal normal-case italic text-sindoor">{tpl.section === "classic" ? "as a classic invite." : "as a cult poster."}</span>
           </h1>
 
+          <div className="mt-8">
+            <OutputSwitch
+              value="poster"
+              busy={switching}
+              websiteDisabled={hasWebsite(data.template) ? undefined : "Classic invites are poster-only"}
+              onChange={async () => {
+                if (!hasWebsite(data.template)) return;
+                setSwitching(true);
+                // carry names, date, venue, tagline and the cut-out photo into the website
+                await saveCult(data);
+                await posterToWebsite(data, data.template);
+                router.push(`/website?template=${POSTER_WEBSITE[data.template]}`);
+              }}
+            />
+          </div>
+
           <p className="label mt-8">1 · Pick a design</p>
           {(["cult", "classic"] as const).map((section) => (
             <div key={section} className="mb-4">
@@ -254,11 +275,6 @@ export default function CultCreator() {
               {exporting ? "Rendering…" : "Download PNG"}
             </button>
           </div>
-          {tpl.section === "cult" && (
-            <a href={`/website?template=${tpl.id}`} className="mt-4 inline-block text-[13px] text-ink-2 underline underline-offset-4 hover:text-ink">
-              Turn this poster into an interactive website →
-            </a>
-          )}
           {status.kind === "ok" && <p className="mt-3 text-[13px] text-ok">{status.msg}</p>}
           {status.kind === "error" && <p className="mt-3 text-[13px] text-sindoor">{status.msg}</p>}
           {ai?.ai === false && <p className="mt-3 text-[13px] text-mute">Add OPENAI_API_KEY to .env.local to generate artwork. The layout and your text already work.</p>}

@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const base=process.env.TEST_ORIGIN||'http://localhost:3100';
+const slug=`qa-collection-${Date.now()}`;
+const data={theme:'celestial-garden',slug,a:'Meera',b:'Kabir',date:'2027-02-14',tagline:'Written in the stars',message:'Celebrate with us',venue:'Haveli Rang Mahal',city:'Jaipur',mapsUrl:'',portrait:null,samplePortrait:false,events:[{id:'wedding',name:'Wedding',date:'2027-02-14',time:'6 PM',venue:'Haveli Rang Mahal'}],story:{title:'Our story',moments:[],gallery:[]},galleryPhotos:[],rsvp:{enabled:true,deadline:'2027-01-15',maxGuests:4,askEvents:true},music:null};
+const image = 'data:image/webp;base64,'+(await readFile('public/invite/story/chai.webp')).toString('base64');
+data.galleryPhotos=[{id:'memory',src:image,original:image,caption:'Chai together',x:35,y:60,zoom:1.2}];
+const password='test-only-owner-password-123';
+async function api(path,method='GET',body,cookie){return fetch(base+path,{method,headers:{'Content-Type':'application/json',...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})});}
+for(const theme of ['celestial-garden','save-the-date','embroidered-couture'])assert.equal((await api(`/templates/interactive/${theme}`)).status,200);
+const created=await api('/api/weddings','POST',{data,password});assert.equal(created.status,201,await created.clone().text());const cookie=created.headers.get('set-cookie').split(';')[0];
+assert.equal((await api('/api/weddings','POST',{data,password})).status,409);
+assert.equal((await api(`/w/${slug}`)).status,200);
+const publicData=await (await api(`/api/weddings/${slug}`)).json();
+assert.match(publicData.galleryPhotos[0].src,/^\/api\/weddings\//);
+assert.equal((await api(publicData.galleryPhotos[0].src)).status,200);
+assert.equal((await api(`/api/weddings/${slug}?owner=1`)).status,401);
+assert.equal((await api(`/api/weddings/${slug}`,'PATCH',{data})).status,401);
+assert.equal((await api(`/api/weddings/${slug}/owner`,'POST',{password:'incorrect'})).status,401);
+assert.equal((await api(`/api/weddings/${slug}/owner`,'POST',{password})).status,200);
+assert.equal((await api(`/api/weddings/${slug}/rsvp`,'POST',{name:'Test Guest',attending:true,guests:99,events:[]})).status,400);
+const reply=await api(`/api/weddings/${slug}/rsvp`,'POST',{name:'Test Guest',attending:true,guests:2,events:['wedding']});assert.equal(reply.status,201);assert.equal((await reply.json()).demo,false);
+let owner=await (await api(`/api/weddings/${slug}?owner=1`,'GET',null,cookie)).json();assert.equal(owner.replies.length,1);assert.equal(owner.replies[0].name,'Test Guest');
+assert.equal((await api(`/api/weddings/${slug}`,'PATCH',{data:{...data,a:'Edited Meera'}},cookie)).status,200);assert.equal((await (await api(`/api/weddings/${slug}`)).json()).a,'Edited Meera');
+assert.equal((await api(`/api/weddings/${slug}`,'PATCH',{status:'unpublished'},cookie)).status,200);assert.equal((await api(`/w/${slug}`)).status,404);assert.equal((await api(publicData.galleryPhotos[0].src)).status,404);assert.equal((await api(`/api/weddings/${slug}/rsvp`,'POST',{name:'Late Guest',attending:false,guests:0,events:[]})).status,404);
+assert.equal((await api(`/api/weddings/${slug}`,'PATCH',{status:'published'},cookie)).status,200);assert.equal((await api(`/w/${slug}`)).status,200);
+await api(`/api/weddings/${slug}`,'PATCH',{status:'unpublished'},cookie);
+console.log('PASS: 3 demos, unique slug, owner authorization, password login, RSVP validation and persistence, stable URL edits, unpublish/republish. Test invitation left unpublished.');

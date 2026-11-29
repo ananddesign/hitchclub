@@ -150,9 +150,15 @@ export function useRsvp(inv: InviteData) {
     setError(null);
     setBusy(true);
     try {
-      setDone(await saveDemoRsvp({ invite: inv.slug, name: name.trim(), attending, guests: attending ? guests : 0, events: attending ? events : [] }));
-    } catch {
-      setError("Couldn't save your reply on this device. Please try again.");
+      const entry = { invite: inv.slug, name: name.trim(), attending, guests: attending ? guests : 0, events: attending ? events : [] };
+      if (inv.published) {
+        const response = await fetch(`/api/weddings/${encodeURIComponent(inv.slug)}/rsvp`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Your reply could not be saved.");
+        setDone(result);
+      } else setDone(await saveDemoRsvp(entry));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Couldn't save your reply. Please try again.");
     } finally {
       setBusy(false);
     }

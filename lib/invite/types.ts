@@ -2,7 +2,7 @@
 // Ceremonies are plain data (name/date/time/venue), so Indian and Western
 // formats are both just different event lists.
 
-export type InviteThemeId = "golden-era" | "pyaar" | "stri";
+export type InviteThemeId = "golden-era" | "pyaar" | "stri" | "celestial-garden" | "save-the-date" | "embroidered-couture";
 
 export interface InviteEvent {
   id: string;
@@ -26,7 +26,14 @@ export interface StoryMoment {
   photo: string | null;
 }
 
+export interface GalleryPhoto {
+  id: string; src: string; original?: string; caption: string; x: number; y: number; zoom: number;
+}
+
 export interface InviteData {
+  galleryPhotos?: GalleryPhoto[];
+  monogram?: string;
+  published?: boolean;
   theme: InviteThemeId;
   slug: string;
   a: string;
@@ -56,6 +63,6 @@ export interface RsvpEntry {
   guests: number;
   events: string[];
   at: number;
-  /** Always true in this build: there is no backend, responses stay in this browser. */
-  demo: true;
+  /** True for local template previews; false for server-persisted guest replies. */
+  demo: boolean;
 }

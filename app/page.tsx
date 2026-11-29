@@ -19,11 +19,11 @@ export default function Landing() {
             deserves a <span className="font-serif text-[1.08em] font-normal normal-case italic tracking-normal text-sindoor">cult classic.</span>
           </h1>
           <p className="mt-7 max-w-md text-lg leading-relaxed text-ink-2">
-            Turn the two of you into a cult poster — a golden-era magazine cover, a lost Bollywood classic, or a floral editorial.
+            Turn the two of you into a cult poster — a golden-era magazine cover, a lost Bollywood classic, or a floral editorial — and, if you like, a live wedding website in the same design.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/create" className="btn-primary px-6 py-3 text-[15px]">
-              Create your wedding poster →
+              Create a poster or website →
             </Link>
             <Link href="#gallery" className="btn-ghost px-6 py-3 text-[15px]">
               See the designs
@@ -58,29 +58,69 @@ export default function Landing() {
         </div>
       </div>
 
-      {/* Gallery */}
+      {/* Designs: every cult design comes as a poster AND a live website */}
       <section id="gallery" className="mx-auto max-w-7xl scroll-mt-6 px-4 py-20 sm:px-8">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+        <span id="websites" className="relative -top-6 block" aria-hidden />
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="eyebrow mb-3">Three cult posters</p>
+            <p className="eyebrow mb-3">Three cult designs · poster or live website</p>
             <h2 className="max-w-2xl font-serif text-5xl leading-[1.02] sm:text-6xl">
               Pick one. <em className="text-sindoor">Star in it.</em>
             </h2>
           </div>
-          <p className="max-w-sm text-ink-2">Each poster has a fixed, art-directed layout. Your names, date and photo drop into it — nothing drifts.</p>
+          <p className="max-w-sm text-ink-2">
+            Every design comes two ways: a print-ready poster, and a live website your guests open on WhatsApp. Same lettering, same artwork, same you.
+          </p>
         </div>
-        <div className="grid gap-x-6 gap-y-14 sm:grid-cols-3">
-          {CULT_TEMPLATES.filter((t) => t.section === "cult").map((t, i) => (
-            <Link key={t.id} href={`/create?template=${t.id}`} className="group block">
-              <SamplePoster template={t.id} className="poster-shadow transition duration-300 group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]" />
-              <div className="mt-5 flex items-baseline justify-between gap-4">
-                <h3 className="font-serif text-3xl">{t.name}</h3>
-                <span className="eyebrow shrink-0">0{i + 1}</span>
-              </div>
-              <p className="mt-1 text-[15px] text-ink-2">{t.blurb}</p>
-              <p className="mt-3 text-sm font-medium text-sindoor">Use this poster →</p>
-            </Link>
-          ))}
+        <div className="grid gap-x-8 gap-y-20 sm:grid-cols-3">
+          {CULT_TEMPLATES.filter((t) => t.section === "cult").map((t, i) => {
+            const site = INVITE_THEMES.find((x) => x.id === t.id);
+            return (
+              <article key={t.id} className="flex flex-col">
+                {/* the poster, with its live website in a phone beside it */}
+                <div className="relative pb-[16%] pr-[16%]">
+                  <Link href={`/create?template=${t.id}`} className="group block" aria-label={`Make the ${t.name} poster`}>
+                    <SamplePoster template={t.id} className="poster-shadow transition duration-300 group-hover:-translate-y-1 group-hover:rotate-[-0.6deg]" />
+                  </Link>
+                  {site && (
+                    <Link
+                      href={`/templates/interactive/${t.id}`}
+                      aria-label={`Open the ${t.name} live website`}
+                      className="absolute bottom-0 right-0 block overflow-hidden rounded-[22px] border-[6px] border-ink bg-black shadow-2xl transition duration-300 [--s:0.34] hover:-translate-y-1 sm:[--s:0.22] md:[--s:0.27] lg:[--s:0.37] xl:[--s:0.4]"
+                      style={{ width: "calc(390px * var(--s) + 12px)", height: "calc(844px * var(--s) + 12px)" }}
+                    >
+                      <iframe
+                        title={`${t.name} live website`}
+                        src={`/templates/interactive/${t.id}`}
+                        loading="lazy"
+                        tabIndex={-1}
+                        aria-hidden
+                        className="pointer-events-none origin-top-left"
+                        style={{ width: 390, height: 844, transform: "scale(var(--s))", border: 0 }}
+                      />
+                    </Link>
+                  )}
+                </div>
+                <div className="mt-6 flex items-baseline justify-between gap-4">
+                  <h3 className="font-serif text-3xl">{t.name}</h3>
+                  <span className="eyebrow shrink-0">0{i + 1}</span>
+                </div>
+                <p className="mt-1 flex-1 text-[15px] text-ink-2">{t.blurb}</p>
+                {site && <p className="mt-2 text-[12px] uppercase tracking-[0.14em] text-mute">Website · {site.chapters.join(" · ")}</p>}
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <Link href={`/create?template=${t.id}`} className="btn-primary px-3 text-[13px]">
+                    Make the poster
+                  </Link>
+                  <Link href={`/website?template=${t.id}`} className="btn bg-haldi px-3 text-[13px] text-ink hover:bg-ink hover:text-paper">
+                    Make the website
+                  </Link>
+                </div>
+                <Link href={`/templates/interactive/${t.id}`} className="mt-3 text-center text-[13px] text-ink-2 underline underline-offset-4 hover:text-ink">
+                  Open the live website demo ↗
+                </Link>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -89,7 +129,7 @@ export default function Landing() {
         <div className="mx-auto max-w-7xl scroll-mt-6 px-4 py-20 sm:px-8">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="eyebrow mb-3">Classic invites</p>
+              <p className="eyebrow mb-3">Collection 02 · Posters & interactive websites</p>
               <h2 className="max-w-2xl font-serif text-5xl leading-[1.02] sm:text-6xl">
                 Gold foil, film photos, <em className="text-sindoor">fine thread.</em>
               </h2>
@@ -100,63 +140,19 @@ export default function Landing() {
           </div>
           <div className="grid items-end gap-x-6 gap-y-14 sm:grid-cols-3">
             {CULT_TEMPLATES.filter((t) => t.section === "classic").map((t, i) => (
-              <Link key={t.id} href={`/create?template=${t.id}`} className="group block">
+              <div key={t.id} className="group block">
                 <SamplePoster template={t.id} className="poster-shadow transition duration-300 group-hover:-translate-y-1" />
                 <div className="mt-5 flex items-baseline justify-between gap-4">
                   <h3 className="font-serif text-3xl">{t.name}</h3>
                   <span className="eyebrow shrink-0">0{i + 4}</span>
                 </div>
                 <p className="mt-1 text-[15px] text-ink-2">{t.blurb}</p>
-                <p className="mt-3 text-sm font-medium text-sindoor">Use this invite →</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive websites */}
-      <section id="websites" className="scroll-mt-6 bg-ink text-paper">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-8">
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="eyebrow mb-3 !text-haldi">Interactive websites · new</p>
-              <h2 className="max-w-2xl font-serif text-5xl leading-[1.02] sm:text-6xl">
-                Your poster, <em className="text-haldi">coming alive.</em>
-              </h2>
-            </div>
-            <p className="max-w-sm text-paper/70">
-              Three-chapter wedding microsites made for WhatsApp: the poster in motion, your ceremonies, and an RSVP that's part of the artwork.
-            </p>
-          </div>
-          <div className="grid gap-x-8 gap-y-14 md:grid-cols-3">
-            {INVITE_THEMES.map((t) => (
-              <article key={t.id}>
-                <div className="mx-auto w-[230px] overflow-hidden rounded-[30px] border-[8px] border-paper/90 bg-black shadow-2xl" style={{ height: 230 * (844 / 390) + 16 }}>
-                  <iframe
-                    title={`${t.name} live preview`}
-                    src={`/templates/interactive/${t.id}`}
-                    loading="lazy"
-                    tabIndex={-1}
-                    aria-hidden
-                    className="pointer-events-none origin-top-left"
-                    style={{ width: 390, height: 844, transform: `scale(${214 / 390})`, border: 0 }}
-                  />
+                <div className="mt-4 flex flex-wrap gap-3 text-sm font-medium text-sindoor">
+                  <Link href={`/create?template=${t.id}`}>Make the poster</Link>
+                  <Link href={`/templates/interactive/${INVITE_THEMES.find(x => x.poster === t.id)?.id}`}>Live website demo</Link>
+                  <Link href={`/website?template=${INVITE_THEMES.find(x => x.poster === t.id)?.id}`}>Personalise website</Link>
                 </div>
-                <div className="mt-6 flex items-baseline justify-between gap-4">
-                  <h3 className="font-serif text-3xl">{t.name}</h3>
-                  <span className="eyebrow !text-paper/60">Website</span>
-                </div>
-                <p className="mt-1 text-[13px] uppercase tracking-[0.14em] text-paper/60">{t.chapters.join(" · ")}</p>
-                <p className="mt-3 text-[15px] text-paper/80">{t.blurb}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Link href={`/templates/interactive/${t.id}`} className="btn border border-paper/40 text-paper hover:border-paper">
-                    Open live demo ↗
-                  </Link>
-                  <Link href={`/website?template=${t.id}`} className="btn bg-haldi text-ink hover:bg-paper">
-                    Use this website
-                  </Link>
-                </div>
-              </article>
+              </div>
             ))}
           </div>
         </div>
@@ -166,7 +162,7 @@ export default function Landing() {
       <section className="border-t border-line bg-card">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-8 lg:grid-cols-3">
           {[
-            ["01", "Pick a design", "Three cult posters or three classic invites — each with a fixed, art-directed layout."],
+            ["01", "Pick a design", "Three cult designs (each as a poster or a live website) or three classic invites — all with fixed, art-directed layouts."],
             ["02", "Add your details", "Your names, date and venue, a tagline if you like, and a photo of the two of you."],
             ["03", "Download", "We cut you out, add the flowers, set the type, and hand you a print-ready PNG."],
           ].map(([n, t, d]) => (

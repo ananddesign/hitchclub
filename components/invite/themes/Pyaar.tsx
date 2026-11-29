@@ -573,7 +573,7 @@ export function Pyaar({ inv }: { inv: InviteData }) {
           </div>
         </div>
         <p className="relative mt-5 max-w-[46ch] text-center text-[11px] leading-snug" style={print}>
-          {DEMO_RSVP_NOTE}
+          {inv.published ? "Your reply is sent securely to the couple." : DEMO_RSVP_NOTE}
         </p>
 
         <div className="relative mt-8 flex flex-wrap justify-center gap-2">

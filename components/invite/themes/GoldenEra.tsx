@@ -487,7 +487,7 @@ export function GoldenEra({ inv }: { inv: InviteData }) {
                 </div>
               )}
               <p className="mt-6 text-center text-[11px] leading-snug opacity-70" style={label}>
-                {DEMO_RSVP_NOTE}
+                {inv.published ? "Your reply is sent securely to the couple." : DEMO_RSVP_NOTE}
               </p>
             </div>
           </div>

@@ -14,8 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ theme: st
   return {
     title,
     description: `${t.chapters[0]} — 14 February 2027, Haveli Rang Mahal, Jaipur. A live demo of the ${t.name} wedding website.`,
-    openGraph: { title, description: t.closing, images: [{ url: `/og/${t.id}.jpg`, width: 1200, height: 630 }] },
-    twitter: { card: "summary_large_image", title, images: [`/og/${t.id}.jpg`] },
+    openGraph: { title, description: t.closing, images: [{ url: (t.poster === "celestial" || t.poster === "couture" ? `/samples/${t.poster}.png` : t.poster === "polaroid" ? "/samples/polaroid.jpg" : `/og/${t.id}.jpg`), width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, images: [(t.poster === "celestial" || t.poster === "couture" ? `/samples/${t.poster}.png` : t.poster === "polaroid" ? "/samples/polaroid.jpg" : `/og/${t.id}.jpg`)] },
   };
 }
 
