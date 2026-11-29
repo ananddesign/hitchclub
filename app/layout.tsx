@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100"),
-  title: "Shaadi Posters — Your wedding deserves a cult classic",
+  title: "Hitchclub — Love is in the details",
   description:
     "Create wedding invitations inspired by Indian cinema, underground music, vintage print culture, and contemporary art.",
 };

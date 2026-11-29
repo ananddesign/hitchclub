@@ -3,8 +3,7 @@ import Link from "next/link";
 export function Wordmark({ small = false }: { small?: boolean }) {
   return (
     <Link href="/" className="group inline-flex items-baseline gap-1.5 leading-none">
-      <span className={`font-display font-black uppercase tracking-tight ${small ? "text-xl" : "text-2xl"}`}>Shaadi</span>
-      <span className={`font-serif italic text-sindoor ${small ? "text-xl" : "text-2xl"}`}>Posters</span>
+      <span style={{ fontFamily: "Oranienbaum, Georgia, serif" }} className={`tracking-[-.05em] ${small ? "text-2xl" : "text-3xl"}`}>hitchclub</span>
     </Link>
   );
 }

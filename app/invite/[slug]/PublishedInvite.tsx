@@ -43,7 +43,7 @@ export function PublishedInvite({ slug }: { slug: string }) {
           <p className="font-serif text-4xl">This invitation link is incomplete.</p>
           <p className="mt-3 text-ink-2">Ask the couple to send the full link again — it should end with a long code after “?d=”.</p>
           <Link href="/" className="btn-primary mt-6">
-            Shaadi Posters
+            Hitchclub
           </Link>
         </div>
       </main>

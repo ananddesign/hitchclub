@@ -1,7 +1,15 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Oranienbaum";
+  src: url("/fonts/oranienbaum/Oranienbaum-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /*
- * Shaadi Posters design system.
+ * Hitchclub studio design system.
  * The interface is a quiet, cream-paper studio; the posters carry the colour.
  * Accents borrow from the reference set: sindoor red, haldi mustard, neel cobalt.
  */
